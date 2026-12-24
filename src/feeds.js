@@ -1,4 +1,5 @@
 // 수집할 곳. 한 줄을 더하거나 빼면 다음 수집부터 반영됩니다.
+// 우아한형제들과 요즘IT는 GitHub 서버의 접속을 거부해서 제외했습니다.
 export const FEEDS = {
   커뮤니티: [
     ['GeekNews', 'https://news.hada.io/rss/news'],
@@ -9,11 +10,9 @@ export const FEEDS = {
   한국: [
     ['토스', 'https://toss.tech/rss.xml'],
     ['카카오', 'https://tech.kakao.com/feed/'],
-    ['우아한형제들', 'https://techblog.woowahan.com/feed/'],
     ['네이버 D2', 'https://d2.naver.com/d2.atom'],
     ['라인야후', 'https://techblog.lycorp.co.jp/ko/feed/index.xml'],
     ['당근', 'https://medium.com/feed/daangn'],
-    ['요즘IT', 'https://yozm.wishket.com/magazine/feed/'],
     ['44BITS', 'https://www.44bits.io/ko/feed/all'],
   ],
   '해외 기업': [
