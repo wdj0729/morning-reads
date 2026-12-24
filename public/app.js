@@ -1,6 +1,6 @@
 const PAGE = 10;
 const ALL = '모두';
-const CATEGORIES = [ALL, '커뮤니티', '한국', '해외 기업', '개인'];
+const CATEGORIES = [ALL, '한국어', '영어'];
 const READ_KEEP_MS = 30 * 86400000;
 
 const $ = (id) => document.getElementById(id);
@@ -29,7 +29,9 @@ function markRead(url, link) {
 }
 
 // ---------- 목록 ----------
-const visible = () => (category === ALL ? articles : articles.filter((a) => a.category === category));
+// 같은 곳에서도 두 언어로 글을 쓰므로 출처가 아니라 제목으로 나눕니다.
+const language = (a) => (/[가-힣]/.test(a.title) ? '한국어' : '영어');
+const visible = () => (category === ALL ? articles : articles.filter((a) => language(a) === category));
 
 function row(article) {
   const link = document.createElement('a');
