@@ -18,7 +18,7 @@ header {
   padding: calc(14px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
 }
 h1 { margin: 0; font-size: 22px; line-height: 1.3; }
-#categories { display: flex; justify-content: space-between; margin-top: 4px; }
+#categories { display: flex; gap: 16px; margin-top: 4px; }
 button {
   min-width: 44px;
   min-height: 46px;
