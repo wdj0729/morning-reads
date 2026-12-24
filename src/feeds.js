@@ -14,6 +14,17 @@ export const FEEDS = {
     ['라인야후', 'https://techblog.lycorp.co.jp/ko/feed/index.xml'],
     ['당근', 'https://medium.com/feed/daangn'],
     ['44BITS', 'https://www.44bits.io/ko/feed/all'],
+    ['무신사', 'https://medium.com/feed/musinsa-tech'],
+    ['요기요', 'https://techblog.yogiyo.co.kr/feed'],
+    ['올리브영', 'https://oliveyoung.tech/rss.xml'],
+    ['여기어때', 'https://techblog.gccompany.co.kr/feed'],
+    ['카카오페이', 'https://tech.kakaopay.com/rss'],
+  ],
+  AI: [
+    ['OpenAI', 'https://openai.com/news/rss.xml'],
+    ['DeepMind', 'https://deepmind.google/blog/rss.xml'],
+    ['TLDR AI', 'https://tldr.tech/api/rss/ai'],
+    ['파이토치 한국', 'https://discuss.pytorch.kr/c/news/14.rss'],
   ],
   '해외 기업': [
     ['Google Developers', 'https://developers.googleblog.com/feeds/posts/default'],
