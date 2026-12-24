@@ -24,7 +24,6 @@ export const FEEDS = {
     ['OpenAI', 'https://openai.com/news/rss.xml'],
     ['DeepMind', 'https://deepmind.google/blog/rss.xml'],
     ['TLDR AI', 'https://tldr.tech/api/rss/ai'],
-    ['파이토치 한국', 'https://discuss.pytorch.kr/c/news/14.rss'],
   ],
   '해외 기업': [
     ['Google Developers', 'https://developers.googleblog.com/feeds/posts/default'],
