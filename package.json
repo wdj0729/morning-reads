@@ -1,0 +1,10 @@
+{
+  "name": "morning-reads",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "collect": "node src/collect.js"
+  }
+}
