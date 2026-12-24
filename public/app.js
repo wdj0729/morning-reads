@@ -135,5 +135,5 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 // 글꼴은 나중에 불러옵니다. 연결이 느려도 목록이 먼저 보여야 합니다.
 const font = document.createElement('link');
 font.rel = 'stylesheet';
-font.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&display=swap';
+font.href = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
 document.head.append(font);

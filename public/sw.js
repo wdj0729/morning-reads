@@ -1,7 +1,7 @@
 // 온라인이면 항상 최신 파일을, 연결이 안 되거나 느리면 마지막으로 받은 파일을 보여 줍니다.
-const CACHE = 'morning-reads-v1';
+const CACHE = 'morning-reads-v2';
 const SHELL = ['./', 'style.css', 'app.js', 'manifest.webmanifest', 'articles.json', 'icons/192.png'];
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const FONT_HOSTS = ['cdn.jsdelivr.net'];
 const SLOW_MS = 4000;
 
 self.addEventListener('install', (event) => {
