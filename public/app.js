@@ -135,5 +135,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 // 글꼴은 나중에 불러옵니다. 연결이 느려도 목록이 먼저 보여야 합니다.
 const font = document.createElement('link');
 font.rel = 'stylesheet';
+font.crossOrigin = 'anonymous'; // 없으면 서비스 워커가 글꼴 CSS를 저장하지 못합니다.
 font.href = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
 document.head.append(font);
