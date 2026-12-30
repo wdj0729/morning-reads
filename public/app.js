@@ -2,6 +2,7 @@ const PAGE = 10;
 const ALL = '모두';
 const CATEGORIES = [ALL, '한국어', '영어'];
 const READ_KEEP_MS = 30 * 86400000;
+const VIEW_KEEP_MS = 6 * 3600000;
 
 const $ = (id) => document.getElementById(id);
 const list = $('list');
@@ -12,6 +13,11 @@ const updated = $('updated');
 let articles = [];
 let updatedAt = null;
 let shown = 0;
+let lastOpenedUrl = null;
+let lastOpenedAt = 0;
+let restoring = false;
+let userScrolled = false;
+let scrollTimer = null;
 
 // ---------- 기기에만 남는 기록 (저장소를 못 쓰는 환경에서도 목록은 보여야 함) ----------
 function load(storage, key, fallback) {
@@ -30,6 +36,69 @@ function markRead(url, link) {
   read[url] = Date.now();
   link.classList.add('read');
   save('localStorage', 'read', read);
+}
+
+// ---------- 스크롤 위치 저장·복원 ----------
+function saveView(openedUrl = lastOpenedUrl, fromClick = false) {
+  if (!updatedAt || restoring) return;
+  if (!fromClick && lastOpenedAt && Date.now() - lastOpenedAt < 2000 && window.scrollY === 0) return;
+  if (fromClick) lastOpenedAt = Date.now();
+  lastOpenedUrl = openedUrl;
+  const snapshot = {
+    updatedAt,
+    category,
+    shown,
+    y: Math.round(window.scrollY),
+    url: openedUrl,
+    savedAt: Date.now(),
+  };
+  save('sessionStorage', 'view', snapshot);
+  save('localStorage', 'view', snapshot);
+}
+
+function loadView() {
+  const sessionView = load('sessionStorage', 'view', null);
+  if (sessionView) return sessionView;
+  const localView = load('localStorage', 'view', null);
+  if (!localView) return null;
+  const nav = performance.getEntriesByType('navigation')[0];
+  const isBack = nav?.type === 'back_forward';
+  if (isBack || Date.now() - (localView.savedAt ?? 0) < VIEW_KEEP_MS) return localView;
+  return null;
+}
+
+function findLinkByUrl(url) {
+  if (!url) return null;
+  for (const a of list.querySelectorAll('a')) {
+    if (a.dataset.url === url) return a;
+  }
+  return null;
+}
+
+function applyScroll(target) {
+  restoring = true;
+  userScrolled = false;
+  const jump = () => {
+    if (userScrolled) return;
+    if (target.el) {
+      const headerHeight = document.querySelector('header')?.offsetHeight ?? 0;
+      const top = Math.max(0, target.el.getBoundingClientRect().top + window.scrollY - headerHeight - 16);
+      window.scrollTo(0, top);
+    } else {
+      window.scrollTo(0, target.y);
+    }
+  };
+  jump();
+  requestAnimationFrame(() => {
+    jump();
+    requestAnimationFrame(() => {
+      jump();
+      restoring = false;
+    });
+  });
+  document.fonts?.ready.then(() => {
+    if (!userScrolled) jump();
+  });
 }
 
 // ---------- 날짜 표시 ----------
@@ -70,6 +139,7 @@ const visible = () => (category === ALL ? articles : articles.filter((a) => lang
 function row(article) {
   const link = document.createElement('a');
   link.href = article.url;
+  link.dataset.url = article.url;
   link.classList.toggle('read', article.url in read);
   const title = document.createElement('strong');
   title.textContent = article.title;
@@ -77,7 +147,10 @@ function row(article) {
   const dateText = formatDate(article.date);
   meta.textContent = dateText ? `${article.source} · ${dateText}` : article.source;
   link.append(title, meta);
-  const onOpen = () => markRead(article.url, link);
+  const onOpen = () => {
+    markRead(article.url, link);
+    saveView(article.url, true);
+  };
   link.addEventListener('click', onOpen);
   link.addEventListener('auxclick', (e) => { if (e.button === 1) onOpen(); });
   const item = document.createElement('li');
@@ -120,14 +193,19 @@ for (const name of CATEGORIES) {
   button.textContent = name;
   button.addEventListener('click', () => {
     category = name;
+    lastOpenedUrl = null;
     save('localStorage', 'category', category);
     window.scrollTo(0, 0);
     render();
+    saveView(null);
   });
   $('categories').append(button);
 }
 
 $('top').addEventListener('click', () => {
+  userScrolled = true;
+  restoring = false;
+  lastOpenedUrl = null;
   const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   window.scrollTo({ top: 0, behavior });
 });
@@ -135,6 +213,29 @@ $('top').addEventListener('click', () => {
 retry.addEventListener('click', () => { refresh(); });
 
 // ---------- 데이터 ----------
+function restoreFromView(view) {
+  if (!view || view.category !== category) return false;
+  const items = visible();
+  if (view.updatedAt === updatedAt) {
+    render(Math.max(PAGE, view.shown || PAGE));
+    if (view.y > 0) applyScroll({ y: view.y });
+    return true;
+  }
+  // 글을 읽는 사이에 새 목록이 배포됐더라도 보던 글이 남아 있으면 그 위치로 복원
+  if (view.url) {
+    const idx = items.findIndex((a) => a.url === view.url);
+    if (idx !== -1) {
+      render(Math.max(PAGE, view.shown || PAGE, idx + PAGE));
+      const el = findLinkByUrl(view.url);
+      if (el) {
+        applyScroll({ el });
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 async function refresh() {
   if (!updatedAt) {
     status.textContent = '글을 불러오는 중';
@@ -150,14 +251,11 @@ async function refresh() {
       return;
     }
     const first = !updatedAt;
+    const prevView = first ? loadView() : (lastOpenedUrl ? loadView() : null);
     articles = data.articles;
     updatedAt = data.updatedAt;
     renderUpdated();
-    const view = first ? load('sessionStorage', 'view', null) : null;
-    if (view?.updatedAt === updatedAt && view.category === category) {
-      render(Math.max(PAGE, view.shown));
-      window.scrollTo(0, view.y);
-    } else {
+    if (!restoreFromView(prevView)) {
       window.scrollTo(0, 0);
       render();
     }
@@ -171,10 +269,26 @@ async function refresh() {
 
 // 글을 읽고 돌아오면 보던 자리로 돌아갑니다.
 history.scrollRestoration = 'manual';
-const saveView = () => {
-  if (updatedAt) save('sessionStorage', 'view', { updatedAt, category, shown, y: window.scrollY });
+const cancelRestore = () => {
+  userScrolled = true;
+  restoring = false;
 };
-window.addEventListener('pagehide', saveView);
+for (const evt of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+  window.addEventListener(evt, cancelRestore, { passive: true });
+}
+window.addEventListener('scroll', () => {
+  if (!updatedAt || restoring) return;
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => saveView(), 150);
+}, { passive: true });
+window.addEventListener('pagehide', () => saveView());
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted || !updatedAt) return;
+  const view = loadView();
+  if (view?.updatedAt === updatedAt && view.category === category && view.y > 0 && Math.abs(window.scrollY - view.y) > 4) {
+    applyScroll({ y: view.y });
+  }
+});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveView();
   else refresh(); // 어제 켜 둔 앱을 다시 열어도 오늘 글이 나오도록
