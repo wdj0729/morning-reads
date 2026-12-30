@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    outputs:
+      stale: ${{ steps.collect.outputs.stale }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,7 +28,8 @@ jobs:
         with:
           node-version: 24
       - run: npm test
-      - run: npm run collect
+      - id: collect
+        run: npm run collect
       - name: 글 목록 저장
         run: |
           git config user.name 'github-actions[bot]'
@@ -52,3 +55,17 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  # 오래 수집하지 못한 곳이 있으면 배포까지 마친 뒤 실패로 끝내 GitHub 알림을 받습니다.
+  alert:
+    needs: [collect, deploy]
+    if: needs.collect.outputs.stale != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - env:
+          STALE: ${{ needs.collect.outputs.stale }}
+        run: |
+          echo "::error::계속 수집하지 못한 곳: $STALE"
+          exit 1

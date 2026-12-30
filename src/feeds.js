@@ -50,3 +50,4 @@ export const FEEDS = {
 export const KEEP_DAYS = 14;  // 목록에 남기는 기간
 export const DAILY_LIMIT = 10; // 한 곳에서 하루에 보여 줄 최대 글 수
 export const HN_MIN_POINTS = 100;
+export const FAIL_DAYS = 3;   // 한 곳이 이만큼 계속 실패하면 알림
