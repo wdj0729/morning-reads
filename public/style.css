@@ -44,7 +44,7 @@ li a {
   -webkit-tap-highlight-color: #eee;
 }
 li strong { display: block; font-size: 17px; line-height: 1.4; font-weight: 700; }
-li a.read strong { font-weight: 400; }
+li a.read strong { font-weight: 400; color: #707070; }
 li span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.4; }
 #status { margin: 0; padding: 18px 20px calc(26px + env(safe-area-inset-bottom)); font-size: 14px; }
 :focus-visible { outline: 2px solid #000; outline-offset: -2px; }
